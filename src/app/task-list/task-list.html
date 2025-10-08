@@ -1,0 +1,111 @@
+<div class="task-list-container">
+  <h1>Gestionnaire de Tâches</h1>
+
+  <div class="stats">
+    <span>Total: {{ allTasks().length }}</span>
+    <span>Actives: {{ activeTasks().length }}</span>
+    <span>Terminées: {{ completedTasks().length }}</span>
+  </div>
+
+  @if (showAddForm()) {
+    <div class="add-form">
+      <h3>Nouvelle tâche</h3>
+      <input
+        [(ngModel)]="newTaskTitle"
+        placeholder="Titre de la tâche"
+        class="form-input">
+      <textarea
+        [(ngModel)]="newTaskDescription"
+        placeholder="Description"
+        class="form-textarea"></textarea>
+      <select [(ngModel)]="newTaskPriority" class="form-select">
+        <option value="low">Priorité basse</option>
+        <option value="medium">Priorité moyenne</option>
+        <option value="high">Priorité haute</option>
+      </select>
+      <input
+        type="date"
+        [(ngModel)]="newTaskDueDate"
+        class="form-input">
+      <div class="form-actions">
+        <button (click)="addTask()" [disabled]="!canAddTask()">Ajouter</button>
+        <button (click)="cancelAdd()">Annuler</button>
+      </div>
+    </div>
+  }
+
+  <div class="controls">
+    <button (click)="toggleAddForm()" class="add-btn">
+      {{ showAddForm() ? 'Annuler' : 'Nouvelle tâche' }}
+    </button>
+
+    <input
+      [(ngModel)]="searchTerm"
+      placeholder="Rechercher..."
+      class="search-input">
+
+    <select [(ngModel)]="filterType" class="filter-select">
+      <option value="all">Toutes</option>
+      <option value="active">Actives</option>
+      <option value="completed">Terminées</option>
+    </select>
+
+    <select [(ngModel)]="sortBy" class="sort-select">
+      <option value="title">Titre</option>
+      <option value="priority">Priorité</option>
+      <option value="dueDate">Échéance</option>
+    </select>
+  </div>
+
+  <div class="task-list">
+    @if (filteredTasks().length === 0) {
+      <div class="empty-state">
+        <p>Aucune tâche trouvée</p>
+      </div>
+    } @else {
+      @for (task of filteredTasks(); track task.id) {
+        <div class="task-card" [class.completed]="task.completed">
+          @if (editingTaskId() === task.id) {
+            <div class="edit-form">
+              <input [(ngModel)]="editTitle" class="edit-input">
+              <textarea [(ngModel)]="editDescription" class="edit-textarea"></textarea>
+              <select [(ngModel)]="editPriority" class="edit-select">
+                <option value="low">Basse</option>
+                <option value="medium">Moyenne</option>
+                <option value="high">Haute</option>
+              </select>
+              <input type="date" [(ngModel)]="editDueDate" class="edit-input">
+              <div class="edit-actions">
+                <button (click)="saveEdit(task)">Sauvegarder</button>
+                <button (click)="cancelEdit()">Annuler</button>
+              </div>
+            </div>
+          } @else {
+            <div class="task-header">
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                (change)="toggleTask(task.id)">
+              <h3 [class.strike]="task.completed">{{ task.title }}</h3>
+              <span class="priority" [class]="task.priority">{{ getPriorityLabel(task.priority) }}</span>
+            </div>
+
+            <p class="description">{{ task.description }}</p>
+
+            @if (task.dueDate) {
+              <div class="due-date" [class.overdue]="isOverdue(task)">
+                Échéance: {{ formatDate(task.dueDate) }}
+              </div>
+            }
+
+            <div class="task-actions">
+              <button (click)="startEdit(task)">Modifier</button>
+              <button (click)="duplicateTask(task)">Dupliquer</button>
+              <button (click)="deleteTask(task.id)" class="delete-btn">Supprimer</button>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
