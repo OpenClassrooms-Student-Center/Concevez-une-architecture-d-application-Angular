@@ -6,30 +6,7 @@
 						 [completed]="completedTasks().length" />
 
   @if (showAddForm()) {
-    <div class="add-form">
-      <h3>Nouvelle tâche</h3>
-      <input
-        [(ngModel)]="newTaskTitle"
-        placeholder="Titre de la tâche"
-        class="form-input">
-      <textarea
-        [(ngModel)]="newTaskDescription"
-        placeholder="Description"
-        class="form-textarea"></textarea>
-      <select [(ngModel)]="newTaskPriority" class="form-select">
-        <option value="low">Priorité basse</option>
-        <option value="medium">Priorité moyenne</option>
-        <option value="high">Priorité haute</option>
-      </select>
-      <input
-        type="date"
-        [(ngModel)]="newTaskDueDate"
-        class="form-input">
-      <div class="form-actions">
-        <button (click)="addTask()" [disabled]="!canAddTask()">Ajouter</button>
-        <button (click)="cancelAdd()">Annuler</button>
-      </div>
-    </div>
+    <app-add-form (taskAdded)="addTask($event)" (closeForm)="cancelAdd()" />
   }
 
   <div class="controls">

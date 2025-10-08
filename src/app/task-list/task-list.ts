@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { TaskFacade } from './task.facade';
 import { Task } from './task';
 import { Stats } from './stats/stats';
+import { AddForm } from './add-form/add-form';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [FormsModule, Stats],
+  imports: [FormsModule, Stats, AddForm],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })
@@ -19,11 +20,6 @@ export class TaskList {
   filterType = signal<'all' | 'active' | 'completed'>('all');
   sortBy = signal<'title' | 'priority' | 'dueDate'>('title');
   editingTaskId = signal<string | null>(null);
-
-  newTaskTitle = signal('');
-  newTaskDescription = signal('');
-  newTaskPriority = signal<'low' | 'medium' | 'high'>('medium');
-  newTaskDueDate = signal('');
 
   editTitle = signal('');
   editDescription = signal('');
@@ -76,42 +72,17 @@ export class TaskList {
     return tasks;
   });
 
-  canAddTask = computed(() => this.newTaskTitle().trim().length > 0);
-
   toggleAddForm(): void {
     this.showAddForm.update(show => !show);
-    if (!this.showAddForm()) {
-      this.resetNewTaskForm();
-    }
   }
 
-  addTask(): void {
-    if (!this.canAddTask()) return;
-
-    const dueDate = this.newTaskDueDate() ? new Date(this.newTaskDueDate()) : null;
-
-    this.taskFacade.addTask({
-      title: this.newTaskTitle(),
-      description: this.newTaskDescription(),
-      priority: this.newTaskPriority(),
-      completed: false,
-      dueDate
-    });
-
-    this.resetNewTaskForm();
+  addTask(task: Omit<Task, 'id'>): void {
+    this.taskFacade.addTask(task);
     this.showAddForm.set(false);
   }
 
   cancelAdd(): void {
-    this.resetNewTaskForm();
     this.showAddForm.set(false);
-  }
-
-  private resetNewTaskForm(): void {
-    this.newTaskTitle.set('');
-    this.newTaskDescription.set('');
-    this.newTaskPriority.set('medium');
-    this.newTaskDueDate.set('');
   }
 
   toggleTask(id: string): void {
