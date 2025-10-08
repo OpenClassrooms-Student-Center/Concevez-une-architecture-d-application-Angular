@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Task } from '../task';
 
 @Component({
@@ -8,38 +8,42 @@ import { Task } from '../task';
 })
 export class TaskCardContents {
   task = input.required<Task>();
-  toggleTask = output<string>();
-  startEdit = output<Task>();
-  duplicateTask = output<Task>();
-  deleteTask = output<string>();
+  priorityLabel = computed(() => this.getPriorityLabel(this.task().priority));
+  toggleTask = output<void>();
+  startEdit = output<void>();
+  duplicateTask = output<void>();
+  deleteTask = output<void>();
 
-  onToggleTask(id: string) {
-    this.toggleTask.emit(id);
-  }
-
-  getPriorityLabel(priority: 'low' | 'medium' | 'high'): string {
-    const labels = { low: 'Basse', medium: 'Moyenne', high: 'Haute' };
-    return labels[priority];
+  onToggleTask() {
+    this.toggleTask.emit();
   }
 
   formatDate(date: Date): string {
     return date.toLocaleDateString('fr-FR');
   }
 
-  isOverdue(task: Task): boolean {
-    if (!task.dueDate || task.completed) return false;
+  isOverdue(): boolean {
+    const task = this.task();
+    if (!task.dueDate || task.completed) {
+      return false;
+    }
     return task.dueDate < new Date();
   }
 
-  onStartEdit(task: Task) {
-    this.startEdit.emit(task);
+  onStartEdit() {
+    this.startEdit.emit();
   }
 
-  onDuplicateTask(task: Task) {
-    this.duplicateTask.emit(task);
+  onDuplicateTask() {
+    this.duplicateTask.emit();
   }
 
-  onDeleteTask(id: string) {
-    this.deleteTask.emit(id);
+  onDeleteTask() {
+    this.deleteTask.emit();
+  }
+
+  private getPriorityLabel(priority: 'low' | 'medium' | 'high'): string {
+    const labels = { low: 'Basse', medium: 'Moyenne', high: 'Haute' };
+    return labels[priority];
   }
 }

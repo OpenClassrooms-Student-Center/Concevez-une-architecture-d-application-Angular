@@ -30,28 +30,6 @@ h1 {
   background: #f8f9fa;
 }
 
-.edit-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.edit-input, .edit-textarea, .edit-select {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.edit-textarea {
-  height: 60px;
-  resize: vertical;
-}
-
-.edit-actions {
-  display: flex;
-  gap: 10px;
-}
-
 .empty-state {
   text-align: center;
   padding: 40px;

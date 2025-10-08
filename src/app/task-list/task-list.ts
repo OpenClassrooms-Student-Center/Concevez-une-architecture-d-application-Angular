@@ -6,11 +6,12 @@ import { Stats } from './stats/stats';
 import { AddForm } from './add-form/add-form';
 import { Controls } from './controls/controls';
 import { TaskCardContents } from './task-card-contents/task-card-contents';
+import { EditForm } from './edit-form/edit-form';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [FormsModule, Stats, AddForm, Controls, TaskCardContents],
+  imports: [FormsModule, Stats, AddForm, Controls, TaskCardContents, EditForm],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })

@@ -24,25 +24,18 @@
       @for (task of filteredTasks(); track task.id) {
         <div class="task-card" [class.completed]="task.completed">
           @if (editingTaskId() === task.id) {
-            <div class="edit-form">
-              <input [(ngModel)]="editTitle" class="edit-input">
-              <textarea [(ngModel)]="editDescription" class="edit-textarea"></textarea>
-              <select [(ngModel)]="editPriority" class="edit-select">
-                <option value="low">Basse</option>
-                <option value="medium">Moyenne</option>
-                <option value="high">Haute</option>
-              </select>
-              <input type="date" [(ngModel)]="editDueDate" class="edit-input">
-              <div class="edit-actions">
-                <button (click)="saveEdit(task)">Sauvegarder</button>
-                <button (click)="cancelEdit()">Annuler</button>
-              </div>
-            </div>
+            <app-edit-form [(editTitle)]="editTitle"
+													 [(editDescription)]="editDescription"
+													 [(editPriority)]="editPriority"
+													 [(editDueDate)]="editDueDate"
+													 (saveEdit)="saveEdit(task)"
+													 (cancelEdit)="cancelEdit()"
+						/>
           } @else {
             <app-task-card-contents [task]="task"
-																		(toggleTask)="toggleTask($event)"
-																		(deleteTask)="deleteTask($event)"
-																		(duplicateTask)="duplicateTask($event)"
+																		(toggleTask)="toggleTask(task.id)"
+																		(deleteTask)="deleteTask(task.id)"
+																		(duplicateTask)="duplicateTask(task)"
 																		(startEdit)="startEdit(task)"/>
           }
         </div>
