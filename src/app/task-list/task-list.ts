@@ -1,4 +1,4 @@
-import { Component, computed, inject, model, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TaskFacade } from './task.facade';
 import { Task } from './task';
@@ -14,20 +14,20 @@ export class TaskList {
   private taskFacade = inject(TaskFacade);
 
   showAddForm = signal(false);
-  searchTerm = model('');
-  filterType = model<'all' | 'active' | 'completed'>('all');
-  sortBy = model<'title' | 'priority' | 'dueDate'>('title');
+  searchTerm = signal('');
+  filterType = signal<'all' | 'active' | 'completed'>('all');
+  sortBy = signal<'title' | 'priority' | 'dueDate'>('title');
   editingTaskId = signal<string | null>(null);
 
-  newTaskTitle = model('');
-  newTaskDescription = model('');
-  newTaskPriority = model<'low' | 'medium' | 'high'>('medium');
-  newTaskDueDate = model('');
+  newTaskTitle = signal('');
+  newTaskDescription = signal('');
+  newTaskPriority = signal<'low' | 'medium' | 'high'>('medium');
+  newTaskDueDate = signal('');
 
-  editTitle = model('');
-  editDescription = model('');
-  editPriority = model<'low' | 'medium' | 'high'>('medium');
-  editDueDate = model('');
+  editTitle = signal('');
+  editDescription = signal('');
+  editPriority = signal<'low' | 'medium' | 'high'>('medium');
+  editDueDate = signal('');
 
   allTasks = this.taskFacade.tasks;
 
