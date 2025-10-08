@@ -1,6 +1,7 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Task, TaskFacade } from './task.facade';
+import { TaskFacade } from './task.facade';
+import { Task } from './task';
 
 @Component({
   selector: 'app-task-list',

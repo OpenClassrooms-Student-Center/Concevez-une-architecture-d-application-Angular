@@ -1,15 +1,5 @@
-// task.interface.ts
-export interface Task {
-  id: string;
-  title: string;
-  description: string;
-  completed: boolean;
-  priority: 'low' | 'medium' | 'high';
-  dueDate: Date | null;
-}
-
-// task.facade.ts
 import { Injectable, signal } from '@angular/core';
+import { Task } from './task';
 
 @Injectable({
   providedIn: 'root'
