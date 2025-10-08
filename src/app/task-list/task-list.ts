@@ -4,11 +4,12 @@ import { TaskFacade } from './task.facade';
 import { Task } from './task';
 import { Stats } from './stats/stats';
 import { AddForm } from './add-form/add-form';
+import { Controls } from './controls/controls';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [FormsModule, Stats, AddForm],
+  imports: [FormsModule, Stats, AddForm, Controls],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })
