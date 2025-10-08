@@ -2,11 +2,12 @@ import { Component, computed, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TaskFacade } from './task.facade';
 import { Task } from './task';
+import { Stats } from './stats/stats';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, Stats],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })

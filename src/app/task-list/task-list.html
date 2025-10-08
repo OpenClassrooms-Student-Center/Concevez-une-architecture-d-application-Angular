@@ -1,11 +1,9 @@
 <div class="task-list-container">
   <h1>Gestionnaire de Tâches</h1>
 
-  <div class="stats">
-    <span>Total: {{ allTasks().length }}</span>
-    <span>Actives: {{ activeTasks().length }}</span>
-    <span>Terminées: {{ completedTasks().length }}</span>
-  </div>
+	<app-stats [total]="allTasks().length"
+						 [active]="activeTasks().length"
+						 [completed]="completedTasks().length" />
 
   @if (showAddForm()) {
     <div class="add-form">
