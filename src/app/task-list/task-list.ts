@@ -5,11 +5,12 @@ import { Task } from './task';
 import { Stats } from './stats/stats';
 import { AddForm } from './add-form/add-form';
 import { Controls } from './controls/controls';
+import { TaskCardContents } from './task-card-contents/task-card-contents';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [FormsModule, Stats, AddForm, Controls],
+  imports: [FormsModule, Stats, AddForm, Controls, TaskCardContents],
   templateUrl: './task-list.html',
   styleUrl: './task-list.scss',
 })
@@ -73,10 +74,6 @@ export class TaskList {
     return tasks;
   });
 
-  toggleAddForm(): void {
-    this.showAddForm.update(show => !show);
-  }
-
   addTask(task: Omit<Task, 'id'>): void {
     this.taskFacade.addTask(task);
     this.showAddForm.set(false);
@@ -133,20 +130,6 @@ export class TaskList {
     this.editDescription.set('');
     this.editPriority.set('medium');
     this.editDueDate.set('');
-  }
-
-  getPriorityLabel(priority: 'low' | 'medium' | 'high'): string {
-    const labels = { low: 'Basse', medium: 'Moyenne', high: 'Haute' };
-    return labels[priority];
-  }
-
-  isOverdue(task: Task): boolean {
-    if (!task.dueDate || task.completed) return false;
-    return task.dueDate < new Date();
-  }
-
-  formatDate(date: Date): string {
-    return date.toLocaleDateString('fr-FR');
   }
 
   private formatDateForInput(date: Date): string {

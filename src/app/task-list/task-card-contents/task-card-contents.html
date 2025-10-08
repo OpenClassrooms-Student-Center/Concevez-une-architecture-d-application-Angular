@@ -1,0 +1,22 @@
+<div class="task-header">
+	<input
+			type="checkbox"
+			[checked]="task().completed"
+			(change)="onToggleTask(task().id)">
+	<h3 [class.strike]="task().completed">{{ task().title }}</h3>
+	<span class="priority" [class]="task().priority">{{ getPriorityLabel(task().priority) }}</span>
+</div>
+
+<p class="description">{{ task().description }}</p>
+
+@if (task().dueDate; as dueDate) {
+	<div class="due-date" [class.overdue]="isOverdue(task())">
+		Échéance: {{ formatDate(dueDate) }}
+	</div>
+}
+
+<div class="task-actions">
+	<button (click)="onStartEdit(task())">Modifier</button>
+	<button (click)="onDuplicateTask(task())">Dupliquer</button>
+	<button (click)="onDeleteTask(task().id)" class="delete-btn">Supprimer</button>
+</div>
