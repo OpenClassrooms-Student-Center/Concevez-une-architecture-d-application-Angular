@@ -1,0 +1,24 @@
+<div class="task-list-container">
+  <h1>Gestionnaire de Tâches</h1>
+
+	<app-stats [total]="allTasks().length"
+						 [active]="activeTasks().length"
+						 [completed]="completedTasks().length" />
+
+  @if (showAddForm()) {
+    <app-add-form (taskAdded)="addTask($event)"
+									(closeForm)="cancelAdd()" />
+  }
+
+  <app-controls [(searchTerm)]="searchTerm"
+								[(filterType)]="filterType"
+								[(sortBy)]="sortBy"
+								[(showAddForm)]="showAddForm"/>
+
+  <app-task-list [tasks]="filteredTasks()"
+								 (toggleTask)="toggleTask($event)"
+								 (deleteTask)="deleteTask($event)"
+								 (duplicateTask)="duplicateTask($event)"
+								 (updateTask)="updateTask($event)"
+	/>
+</div>

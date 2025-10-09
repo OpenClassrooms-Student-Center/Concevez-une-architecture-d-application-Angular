@@ -1,108 +1,83 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TaskFacade } from './task.facade';
-import { Task } from './task';
-import { Stats } from './stats/stats';
-import { AddForm } from './add-form/add-form';
-import { Controls } from './controls/controls';
-import { TaskCardContents } from './task-card-contents/task-card-contents';
+import { Component, input, output, signal } from '@angular/core';
 import { EditForm } from './edit-form/edit-form';
+import { TaskCardContents } from './task-card-contents/task-card-contents';
+import { Task } from './task';
 
 @Component({
   selector: 'app-task-list',
-  standalone: true,
-  imports: [FormsModule, Stats, AddForm, Controls, TaskCardContents, EditForm],
-  templateUrl: './task-list.html',
-  styleUrl: './task-list.scss',
+  template: `
+		<div class="task-list">
+			@if (tasks().length === 0) {
+				<div class="empty-state">
+					<p>Aucune tâche trouvée</p>
+				</div>
+			} @else {
+				@for (task of tasks(); track task.id) {
+					<div class="task-card" [class.completed]="task.completed">
+						@if (editingTaskId() === task.id) {
+							<app-edit-form [(editTitle)]="editTitle"
+														 [(editDescription)]="editDescription"
+														 [(editPriority)]="editPriority"
+														 [(editDueDate)]="editDueDate"
+														 (saveEdit)="onSaveEdit(task)"
+														 (cancelEdit)="cancelEdit()"
+							/>
+						} @else {
+							<app-task-card-contents [task]="task"
+																			(toggleTask)="onToggleTask(task.id)"
+																			(deleteTask)="onDeleteTask(task.id)"
+																			(duplicateTask)="onDuplicateTask(task)"
+																			(startEdit)="startEdit(task)"/>
+						}
+					</div>
+				}
+			}
+		</div>
+  `,
+  imports: [
+    EditForm,
+    TaskCardContents
+  ],
+  styles: `
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .task-card {
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .task-card.completed {
+      opacity: 0.7;
+      background: #f8f9fa;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+  `
 })
 export class TaskList {
-  private taskFacade = inject(TaskFacade);
+  tasks = input<Task[]>([]);
+  updateTask = output<Task>();
+  toggleTask = output<string>();
+  deleteTask = output<string>();
+  duplicateTask = output<Omit<Task, 'id'>>();
 
-  showAddForm = signal(false);
-  searchTerm = signal('');
-  filterType = signal<'all' | 'active' | 'completed'>('all');
-  sortBy = signal<'title' | 'priority' | 'dueDate'>('title');
   editingTaskId = signal<string | null>(null);
 
   editTitle = signal('');
   editDescription = signal('');
   editPriority = signal<'low' | 'medium' | 'high'>('medium');
   editDueDate = signal('');
-
-  allTasks = this.taskFacade.tasks;
-
-  activeTasks = computed(() =>
-    this.allTasks().filter(task => !task.completed)
-  );
-
-  completedTasks = computed(() =>
-    this.allTasks().filter(task => task.completed)
-  );
-
-  filteredTasks = computed(() => {
-    let tasks = this.allTasks();
-
-    if (this.filterType() === 'active') {
-      tasks = tasks.filter(task => !task.completed);
-    } else if (this.filterType() === 'completed') {
-      tasks = tasks.filter(task => task.completed);
-    }
-
-    const search = this.searchTerm().toLowerCase();
-    if (search) {
-      tasks = tasks.filter(task =>
-        task.title.toLowerCase().includes(search) ||
-        task.description.toLowerCase().includes(search)
-      );
-    }
-
-    const sortBy = this.sortBy();
-    tasks.sort((a, b) => {
-      if (sortBy === 'title') {
-        return a.title.localeCompare(b.title);
-      } else if (sortBy === 'priority') {
-        const priorityOrder = { high: 3, medium: 2, low: 1 };
-        return priorityOrder[b.priority] - priorityOrder[a.priority];
-      } else if (sortBy === 'dueDate') {
-        if (!a.dueDate && !b.dueDate) return 0;
-        if (!a.dueDate) return 1;
-        if (!b.dueDate) return -1;
-        return a.dueDate.getTime() - b.dueDate.getTime();
-      }
-      return 0;
-    });
-
-    return tasks;
-  });
-
-  addTask(task: Omit<Task, 'id'>): void {
-    this.taskFacade.addTask(task);
-    this.showAddForm.set(false);
-  }
-
-  cancelAdd(): void {
-    this.showAddForm.set(false);
-  }
-
-  toggleTask(id: string): void {
-    this.taskFacade.toggleTask(id);
-  }
-
-  deleteTask(id: string): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
-      this.taskFacade.deleteTask(id);
-    }
-  }
-
-  duplicateTask(task: Task): void {
-    this.taskFacade.addTask({
-      title: `${task.title} (copie)`,
-      description: task.description,
-      priority: task.priority,
-      completed: false,
-      dueDate: task.dueDate
-    });
-  }
 
   startEdit(task: Task): void {
     this.editingTaskId.set(task.id);
@@ -112,14 +87,16 @@ export class TaskList {
     this.editDueDate.set(task.dueDate ? this.formatDateForInput(task.dueDate) : '');
   }
 
-  saveEdit(task: Task): void {
+  onSaveEdit(task: Task): void {
     const dueDate = this.editDueDate() ? new Date(this.editDueDate()) : null;
 
-    this.taskFacade.updateTask(task.id, {
+    this.updateTask.emit({
+      id: task.id,
       title: this.editTitle(),
       description: this.editDescription(),
       priority: this.editPriority(),
-      dueDate
+      dueDate,
+      completed: task.completed,
     });
 
     this.cancelEdit();
@@ -131,6 +108,26 @@ export class TaskList {
     this.editDescription.set('');
     this.editPriority.set('medium');
     this.editDueDate.set('');
+  }
+
+  onToggleTask(id: string): void {
+    this.toggleTask.emit(id);
+  }
+
+  onDeleteTask(id: string): void {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
+      this.deleteTask.emit(id);
+    }
+  }
+
+  onDuplicateTask(task: Task): void {
+    this.duplicateTask.emit({
+      title: task.title,
+      description: task.description,
+      priority: task.priority,
+      completed: false,
+      dueDate: task.dueDate
+    });
   }
 
   private formatDateForInput(date: Date): string {

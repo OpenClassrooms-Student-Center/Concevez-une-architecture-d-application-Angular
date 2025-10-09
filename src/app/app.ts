@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { TaskList } from './task-list/task-list';
+import { TaskListContainer } from './task-list/task-list-container.component';
 
 @Component({
   selector: 'app-root',
-  imports: [TaskList],
+  imports: [TaskListContainer],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
