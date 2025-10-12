@@ -15,7 +15,7 @@ export class Recommendation {
         category: 'electronics',
         description: 'High-speed USB-C charging cable',
         inStock: true,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       },
       {
         id: '11',
@@ -24,7 +24,7 @@ export class Recommendation {
         category: 'electronics',
         description: 'Protective phone case with wireless charging support',
         inStock: true,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       },
       {
         id: '12',
@@ -33,7 +33,7 @@ export class Recommendation {
         category: 'electronics',
         description: 'Tempered glass screen protector',
         inStock: true,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       }
     ],
     accessories: [
@@ -44,7 +44,7 @@ export class Recommendation {
         category: 'accessories',
         description: 'Mechanical keyboard with RGB lighting',
         inStock: true,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       },
       {
         id: '21',
@@ -53,7 +53,7 @@ export class Recommendation {
         category: 'accessories',
         description: 'Large gaming mouse pad',
         inStock: true,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       },
       {
         id: '22',
@@ -62,7 +62,7 @@ export class Recommendation {
         category: 'accessories',
         description: '1080p HD webcam with microphone',
         inStock: false,
-        imageUrl: 'https://via.placeholder.com/200'
+        imageUrl: 'https://placehold.co/200x200'
       }
     ]
   };
