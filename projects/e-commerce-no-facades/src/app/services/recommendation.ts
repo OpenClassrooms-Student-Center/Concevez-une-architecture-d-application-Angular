@@ -5,7 +5,7 @@ import { Product } from '../models/product.interface';
 @Injectable({
   providedIn: 'root'
 })
-export class RecommendationService {
+export class Recommendation {
   private recommendationsByCategory: Record<string, Product[]> = {
     electronics: [
       {
@@ -70,12 +70,10 @@ export class RecommendationService {
   getRecommendations(category: string, userId?: string): Observable<Product[]> {
     const recommendations = this.recommendationsByCategory[category] || [];
 
-    // Simulate personalization with userId
     if (userId) {
       console.log(`Fetching personalized recommendations for user ${userId} in category ${category}`);
     }
 
-    // Simulate network delay
     return of(recommendations).pipe(delay(1000));
   }
 }

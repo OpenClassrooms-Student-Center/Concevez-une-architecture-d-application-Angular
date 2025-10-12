@@ -9,7 +9,7 @@ interface AnalyticsEvent {
 @Injectable({
   providedIn: 'root'
 })
-export class AnalyticsService {
+export class Analytics {
   private events: AnalyticsEvent[] = [];
 
   trackProductView(productId: string): void {
@@ -22,7 +22,6 @@ export class AnalyticsService {
     this.events.push(event);
     console.log('[Analytics] Product View:', event);
 
-    // Simulate sending to analytics server
     this.sendToAnalyticsServer(event);
   }
 
@@ -53,7 +52,6 @@ export class AnalyticsService {
   }
 
   private sendToAnalyticsServer(event: AnalyticsEvent): void {
-    // Simulate network call to analytics server
     setTimeout(() => {
       console.log('[Analytics] Event sent to server:', event.eventType);
     }, 100);

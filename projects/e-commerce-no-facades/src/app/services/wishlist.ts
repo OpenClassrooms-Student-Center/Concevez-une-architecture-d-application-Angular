@@ -4,7 +4,7 @@ import { Observable, of, delay, throwError } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class WishlistService {
+export class Wishlist {
   private wishlist: Set<string> = new Set();
 
   addToWishlist(productId: string): Observable<void> {
@@ -12,7 +12,6 @@ export class WishlistService {
       return throwError(() => new Error('Product ID is required')).pipe(delay(200));
     }
 
-    // Simulate occasional API failures
     if (Math.random() < 0.1) {
       return throwError(() => new Error('Failed to add to wishlist. Please try again.')).pipe(delay(500));
     }

@@ -10,7 +10,7 @@ interface CartItem {
 @Injectable({
   providedIn: 'root'
 })
-export class CartService {
+export class Cart {
   private cart: CartItem[] = [];
 
   addToCart(product: Product, quantity: number): Observable<void> {
