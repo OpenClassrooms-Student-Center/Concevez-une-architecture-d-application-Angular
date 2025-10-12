@@ -5,7 +5,7 @@ import { Product } from '../models/product.interface';
 @Injectable({
   providedIn: 'root'
 })
-export class Recommendation {
+export class Recommendations {
   private recommendationsByCategory: Record<string, Product[]> = {
     electronics: [
       {

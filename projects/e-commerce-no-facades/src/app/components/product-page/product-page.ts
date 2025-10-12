@@ -6,7 +6,7 @@ import { EMPTY } from 'rxjs';
 import { ProductApi } from '../../services/product-api';
 import { Cart } from '../../services/cart';
 import { Wishlist } from '../../services/wishlist';
-import { Recommendation } from '../../services/recommendation';
+import { Recommendations } from '../../services/recommendations';
 import { Analytics } from '../../services/analytics';
 import { Product } from '../../models/product.interface';
 import { User } from '../../models/user.interface';
@@ -22,7 +22,7 @@ export class ProductPage {
   private readonly productApi = inject(ProductApi);
   private readonly cart = inject(Cart);
   private readonly wishlist = inject(Wishlist);
-  private readonly recommendation = inject(Recommendation);
+  private readonly recommendation = inject(Recommendations);
   private readonly analytics = inject(Analytics);
   private readonly route = inject(ActivatedRoute);
 
