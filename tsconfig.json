@@ -25,10 +25,16 @@
   "files": [],
   "references": [
     {
-      "path": "./tsconfig.app.json"
+      "path": "./projects/task-list-everything-bagel/tsconfig.app.json"
     },
     {
-      "path": "./tsconfig.spec.json"
+      "path": "./projects/task-list-everything-bagel/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/e-commerce-no-facades/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/e-commerce-no-facades/tsconfig.spec.json"
     }
   ]
 }
