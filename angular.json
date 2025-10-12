@@ -10,24 +10,24 @@
           "style": "scss"
         }
       },
-      "root": "",
-      "sourceRoot": "src",
+      "root": "projects/task-list-everything-bagel",
+      "sourceRoot": "projects/task-list-everything-bagel/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "src/main.ts",
-            "tsConfig": "tsconfig.app.json",
+            "browser": "projects/task-list-everything-bagel/src/main.ts",
+            "tsConfig": "projects/task-list-everything-bagel/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "projects/task-list-everything-bagel/public"
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "projects/task-list-everything-bagel/src/styles.scss"
             ]
           },
           "configurations": {
@@ -72,16 +72,100 @@
         "test": {
           "builder": "@angular/build:karma",
           "options": {
-            "tsConfig": "tsconfig.spec.json",
+            "tsConfig": "projects/task-list-everything-bagel/tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "projects/task-list-everything-bagel/public"
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "projects/task-list-everything-bagel/src/styles.scss"
+            ]
+          }
+        }
+      }
+    },
+    "e-commerce-no-facades": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/e-commerce-no-facades",
+      "sourceRoot": "projects/e-commerce-no-facades/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/e-commerce-no-facades/src/main.ts",
+            "tsConfig": "projects/e-commerce-no-facades/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/e-commerce-no-facades/public"
+              }
+            ],
+            "styles": [
+              "projects/e-commerce-no-facades/src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "e-commerce-no-facades:build:production"
+            },
+            "development": {
+              "buildTarget": "e-commerce-no-facades:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "projects/e-commerce-no-facades/tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/e-commerce-no-facades/public"
+              }
+            ],
+            "styles": [
+              "projects/e-commerce-no-facades/src/styles.scss"
             ]
           }
         }
