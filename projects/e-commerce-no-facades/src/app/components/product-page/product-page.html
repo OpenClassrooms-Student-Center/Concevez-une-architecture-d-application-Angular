@@ -1,94 +1,121 @@
+@let selectedProduct = product();
+
 <div class="product-page">
-  <!-- Loading state -->
-  <div *ngIf="isLoadingProduct()" class="loading">
-    <p>Loading product...</p>
-  </div>
+	<!-- Loading state -->
+	@if (isLoadingProduct()) {
+		<div class="loading">
+			<p>Loading product...</p>
+		</div>
+	}
 
-  <!-- Error state -->
-  <div *ngIf="productError()" class="error">
-    <p>{{ productError() }}</p>
-  </div>
+	<!-- Error state -->
+	@if (productError()) {
+		<div class="error">
+			<p>{{ productError() }}</p>
+		</div>
+	}
 
-  <!-- Product details -->
-  <div *ngIf="product() && !isLoadingProduct()" class="product-details">
-    <div class="product-image">
-      <img [src]="product()!.imageUrl" [alt]="product()!.name" />
-    </div>
+	<!-- Product details -->
+	@if (selectedProduct && !isLoadingProduct()) {
+		<div class="product-details">
+			<div class="product-image">
+				<img [src]="selectedProduct.imageUrl" [alt]="selectedProduct.name"/>
+			</div>
 
-    <div class="product-info">
-      <h1>{{ product()!.name }}</h1>
-      <p class="description">{{ product()!.description }}</p>
-      <p class="category">Category: {{ product()!.category }}</p>
+			<div class="product-info">
+				<h1>{{ selectedProduct.name }}</h1>
+				<p class="description">{{ selectedProduct.description }}</p>
+				<p class="category">Category: {{ selectedProduct.category }}</p>
 
-      <!-- Stock information -->
-      <div class="stock-info">
-        <span *ngIf="isLoadingStock()">Checking stock...</span>
-        <span *ngIf="!isLoadingStock() && stockLevel() > 0" class="in-stock">
-          In Stock: {{ stockLevel() }} units available
-        </span>
-        <span *ngIf="!isLoadingStock() && stockLevel() === 0" class="out-of-stock">
-          Out of Stock
-        </span>
-      </div>
+				<!-- Stock information -->
+				<div class="stock-info">
+					@if (isLoadingStock()) {
+						<span>Checking stock...</span>
+					}
+					@if (!isLoadingStock() && stockLevel() > 0) {
+						<span class="in-stock">
+                In Stock: {{ stockLevel() }} units available
+              </span>
+					}
+					@if (!isLoadingStock() && stockLevel() === 0) {
+						<span class="out-of-stock">
+                Out of Stock
+              </span>
+					}
+				</div>
 
-      <!-- Price and discounts -->
-      <div class="pricing">
-        <p class="original-price">Original Price: ${{ product()!.price.toFixed(2) }}</p>
-        <p class="final-price">Total: ${{ finalPrice().toFixed(2) }}</p>
-        <p class="discount-info">{{ discountApplied() }}</p>
-      </div>
+				<!-- Price and discounts -->
+				<div class="pricing">
+					<p class="original-price">Original Price: ${{ selectedProduct.price.toFixed(2) }}</p>
+					<p class="final-price">Total: ${{ finalPrice().toFixed(2) }}</p>
+					<p class="discount-info">{{ discountApplied() }}</p>
+				</div>
 
-      <!-- Quantity selector -->
-      <div class="quantity-selector">
-        <button (click)="decreaseQuantity()" [disabled]="quantity() <= 1">-</button>
-        <span>{{ quantity() }}</span>
-        <button (click)="increaseQuantity()">+</button>
-      </div>
+				<!-- Quantity selector -->
+				<div class="quantity-selector">
+					<button (click)="decreaseQuantity()" [disabled]="quantity() <= 1">-</button>
+					<span>{{ quantity() }}</span>
+					<button (click)="increaseQuantity()">+</button>
+				</div>
 
-      <!-- Action buttons -->
-      <div class="actions">
-        <button
-          class="btn-primary"
-          (click)="addToCart()"
-          [disabled]="isAddingToCart() || !product()!.inStock">
-          {{ isAddingToCart() ? 'Adding...' : 'Add to Cart' }}
-        </button>
+				<!-- Action buttons -->
+				<div class="actions">
+					<button
+							class="btn-primary"
+							(click)="addToCart()"
+							[disabled]="isAddingToCart() || !selectedProduct.inStock">
+						{{ isAddingToCart() ? 'Adding...' : 'Add to Cart' }}
+					</button>
 
-        <button
-          class="btn-secondary"
-          (click)="toggleWishlist()"
-          [disabled]="isAddingToWishlist()">
-          {{ isAddingToWishlist() ? 'Processing...' : (isInWishlist() ? '❤️ In Wishlist' : '🤍 Add to Wishlist') }}
-        </button>
-      </div>
+					<button
+							class="btn-secondary"
+							(click)="toggleWishlist()"
+							[disabled]="isAddingToWishlist()">
+						{{ isAddingToWishlist() ? 'Processing...' : (isInWishlist() ? '❤️ In Wishlist' : '🤍 Add to Wishlist') }}
+					</button>
+				</div>
 
-      <!-- Wishlist notifications -->
-      <div *ngIf="wishlistSuccess()" class="notification success">
-        {{ wishlistSuccess() }}
-      </div>
-      <div *ngIf="wishlistError()" class="notification error">
-        {{ wishlistError() }}
-      </div>
-    </div>
-  </div>
+				<!-- Wishlist notifications -->
+				@if (wishlistSuccess()) {
+					<div class="notification success">
+						{{ wishlistSuccess() }}
+					</div>
+				}
+				@if (wishlistError()) {
+					<div class="notification error">
+						{{ wishlistError() }}
+					</div>
+				}
+			</div>
+		</div>
 
-  <!-- Recommendations section -->
-  <div class="recommendations" *ngIf="product()">
-    <h2>Recommended Products</h2>
+	}
 
-    <div *ngIf="isLoadingRecommendations()" class="loading">
-      <p>Loading recommendations...</p>
-    </div>
+	<!-- Recommendations section -->
+	@if (selectedProduct) {
+		<div class="recommendations">
+			<h2>Recommended Products</h2>
 
-    <div *ngIf="!isLoadingRecommendations()" class="recommendations-grid">
-      <div *ngFor="let rec of recommendations()" class="recommendation-card">
-        <img [src]="rec.imageUrl" [alt]="rec.name" />
-        <h3>{{ rec.name }}</h3>
-        <p class="price">${{ rec.price.toFixed(2) }}</p>
-        <p [class.out-of-stock]="!rec.inStock">
-          {{ rec.inStock ? 'In Stock' : 'Out of Stock' }}
-        </p>
-      </div>
-    </div>
-  </div>
+			@if (isLoadingRecommendations()) {
+				<div class="loading">
+					<p>Loading recommendations...</p>
+				</div>
+			}
+
+			@if (!isLoadingRecommendations()) {
+				<div class="recommendations-grid">
+					@for (rec of recommendations(); track $index) {
+						<div class="recommendation-card">
+							<img [src]="rec.imageUrl" [alt]="rec.name"/>
+							<h3>{{ rec.name }}</h3>
+							<p class="price">${{ rec.price.toFixed(2) }}</p>
+							<p [class.out-of-stock]="!rec.inStock">
+								{{ rec.inStock ? 'In Stock' : 'Out of Stock' }}
+							</p>
+						</div>
+					}
+				</div>
+			}
+		</div>
+	}
 </div>

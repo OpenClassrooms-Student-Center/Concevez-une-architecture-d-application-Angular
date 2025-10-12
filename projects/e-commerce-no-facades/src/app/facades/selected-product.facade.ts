@@ -3,28 +3,26 @@ import { ProductApi } from '../services/product-api';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { Product } from '../models/product.interface';
-import { Recommendations } from '../services/recommendations';
 import { Analytics } from '../services/analytics';
 import { Auth } from '../services/auth';
 import { WishlistFacade } from './wishlist.facade';
+import { RecommendationsFacade } from './recommendations.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SelectedProductFacade {
   private readonly productApi = inject(ProductApi);
-  private readonly recommendations = inject(Recommendations);
   private readonly analytics = inject(Analytics);
   private readonly auth = inject(Auth);
   private readonly wishlistFacade = inject(WishlistFacade);
+  private readonly recommendationsFacade = inject(RecommendationsFacade);
 
   private _isLoadingProduct = signal<boolean>(false)
   private _productError = signal<string | null>(null);
   private _product = signal<Product | null>(null);
   private _stockLevel = signal<number>(0);
   private _isLoadingStock = signal<boolean>(false);
-  private _isLoadingRecommendations = signal<boolean>(false);
-  private _recommendations = signal<Product[]>([]);
   private _quantity = signal<number>(1);
 
   private _finalPrice = computed(() => {
@@ -86,14 +84,6 @@ export class SelectedProductFacade {
     return this._isLoadingStock.asReadonly();
   }
 
-  isLoadingRecommendations(): Signal<boolean> {
-    return this._isLoadingRecommendations.asReadonly();
-  }
-
-  productRecommendations(): Signal<Product[]> {
-    return this._recommendations.asReadonly();
-  }
-
   productError(): Signal<string | null> {
     return this._productError.asReadonly();
   }
@@ -127,7 +117,7 @@ export class SelectedProductFacade {
         this._product.set(product);
         this.analytics.trackProductView(product.id);
         this.loadStockLevel(product.id);
-        this.loadRecommendations(product.category);
+        this.recommendationsFacade.loadRecommendations(product.category);
       }),
       catchError((error) => {
         this._productError.set(error.message || 'Failed to load product');
@@ -148,19 +138,6 @@ export class SelectedProductFacade {
         return EMPTY;
       }),
       finalize(() => this._isLoadingStock.set(false))
-    ).subscribe();
-  }
-
-  private loadRecommendations(category: string): void {
-    this._isLoadingRecommendations.set(true);
-
-    this.recommendations.getRecommendations(category, this.auth.currentUser().id).pipe(
-      tap((recommendations) => this._recommendations.set(recommendations)),
-      catchError((error) => {
-        console.error('Error loading recommendations:', error);
-        return EMPTY;
-      }),
-      finalize(() => this._isLoadingRecommendations.set(false))
     ).subscribe();
   }
 }

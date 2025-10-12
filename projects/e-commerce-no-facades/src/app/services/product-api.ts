@@ -14,7 +14,7 @@ export class ProductApi {
       category: 'electronics',
       description: 'Premium wireless headphones with noise cancellation',
       inStock: true,
-      imageUrl: 'https://via.placeholder.com/300'
+      imageUrl: 'https://placehold.co/300x300'
     },
     {
       id: '2',
@@ -23,7 +23,7 @@ export class ProductApi {
       category: 'electronics',
       description: 'Feature-rich smartwatch with health tracking',
       inStock: true,
-      imageUrl: 'https://via.placeholder.com/300'
+      imageUrl: 'https://placehold.co/300x300'
     },
     {
       id: '3',
@@ -32,7 +32,7 @@ export class ProductApi {
       category: 'accessories',
       description: 'Ergonomic aluminum laptop stand',
       inStock: false,
-      imageUrl: 'https://via.placeholder.com/300'
+      imageUrl: 'https://placehold.co/300x300'
     }
   ];
 

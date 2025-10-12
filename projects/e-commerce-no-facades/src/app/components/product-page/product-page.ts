@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SelectedProductFacade } from '../../facades/selected-product.facade';
 import { CartFacade } from '../../facades/cart.facade';
 import { WishlistFacade } from '../../facades/wishlist.facade';
+import { RecommendationsFacade } from '../../facades/recommendations.facade';
 
 @Component({
   selector: 'app-product-page',
@@ -17,15 +18,16 @@ export class ProductPage {
   private readonly productFacade = inject(SelectedProductFacade);
   private readonly cartFacade = inject(CartFacade);
   private readonly wishlistFacade = inject(WishlistFacade);
+  private readonly recommendationsFacade = inject(RecommendationsFacade);
 
   protected readonly product = this.productFacade.productWithId(this.route.snapshot.paramMap.get('id') || '1');
-  protected readonly recommendations = this.productFacade.productRecommendations();
+  protected readonly recommendations = this.recommendationsFacade.productRecommendations();
   protected readonly stockLevel = this.productFacade.stockLevel();
   protected readonly isInWishlist = this.wishlistFacade.selectedProductIsInWishlist();
   protected readonly quantity = this.productFacade.quantity();
 
   protected readonly isLoadingProduct = this.productFacade.isLoadingProduct();
-  protected readonly isLoadingRecommendations = this.productFacade.isLoadingRecommendations();
+  protected readonly isLoadingRecommendations = this.recommendationsFacade.isLoadingRecommendations();
   protected readonly isLoadingStock = this.productFacade.isLoadingStock();
   protected readonly isAddingToCart = this.cartFacade.isAddingToCart();
   protected readonly isAddingToWishlist = this.wishlistFacade.isAddingToWishlist()
