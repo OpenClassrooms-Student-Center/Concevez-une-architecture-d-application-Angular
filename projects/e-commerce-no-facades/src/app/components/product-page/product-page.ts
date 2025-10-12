@@ -1,7 +1,7 @@
-import { Component, signal, inject, computed } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { tap, catchError, finalize } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { ProductApi } from '../../services/product-api';
 import { Cart } from '../../services/cart';
@@ -9,7 +9,7 @@ import { Wishlist } from '../../services/wishlist';
 import { Recommendations } from '../../services/recommendations';
 import { Analytics } from '../../services/analytics';
 import { Product } from '../../models/product.interface';
-import { User } from '../../models/user.interface';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-product-page',
@@ -24,6 +24,7 @@ export class ProductPage {
   private readonly wishlist = inject(Wishlist);
   private readonly recommendation = inject(Recommendations);
   private readonly analytics = inject(Analytics);
+  private readonly auth = inject(Auth);
   private readonly route = inject(ActivatedRoute);
 
   protected readonly product = signal<Product | null>(null);
@@ -41,11 +42,7 @@ export class ProductPage {
   protected readonly wishlistError = signal<string | null>(null);
   protected readonly wishlistSuccess = signal<string | null>(null);
 
-  private readonly currentUser: User = {
-    id: 'user123',
-    email: 'user@example.com',
-    isLoyaltyMember: true
-  };
+  private readonly currentUser = this.auth.currentUser();
 
   protected readonly finalPrice = computed(() => {
     const prod = this.product();
