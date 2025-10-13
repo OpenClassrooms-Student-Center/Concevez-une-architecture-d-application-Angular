@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { SelectedProductFacade } from '../../facades/selected-product.facade';
+import { ProductPageFacade } from '../../facades/product-page.facade';
 import { CartFacade } from '../../facades/cart.facade';
 import { WishlistFacade } from '../../facades/wishlist.facade';
 import { RecommendationsFacade } from '../../facades/recommendations.facade';
@@ -15,7 +15,7 @@ import { RecommendationsFacade } from '../../facades/recommendations.facade';
 })
 export class ProductPage {
   private readonly route = inject(ActivatedRoute);
-  private readonly productFacade = inject(SelectedProductFacade);
+  private readonly productFacade = inject(ProductPageFacade);
   private readonly cartFacade = inject(CartFacade);
   private readonly wishlistFacade = inject(WishlistFacade);
   private readonly recommendationsFacade = inject(RecommendationsFacade);

@@ -11,7 +11,7 @@ import { RecommendationsFacade } from './recommendations.facade';
 @Injectable({
   providedIn: 'root',
 })
-export class SelectedProductFacade {
+export class ProductPageFacade {
   private readonly productApi = inject(ProductApi);
   private readonly analytics = inject(Analytics);
   private readonly auth = inject(Auth);
