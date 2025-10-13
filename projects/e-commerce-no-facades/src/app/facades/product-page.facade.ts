@@ -67,7 +67,6 @@ export class ProductPageFacade {
   productWithId(productId: string): Signal<Product | null> {
     if (this._product()?.id !== productId) {
       this.loadProduct(productId);
-      this.wishlistFacade.selectProduct(productId);
     }
     return this._product.asReadonly();
   }
@@ -118,6 +117,7 @@ export class ProductPageFacade {
         this.analytics.trackProductView(product.id);
         this.loadStockLevel(product.id);
         this.recommendationsFacade.loadRecommendations(product.category);
+        this.wishlistFacade.selectProduct(productId);
       }),
       catchError((error) => {
         this._productError.set(error.message || 'Failed to load product');
