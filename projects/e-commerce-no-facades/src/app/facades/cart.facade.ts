@@ -1,19 +1,19 @@
-import { inject, Injectable, Signal, signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { Cart } from '../services/cart';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { Product } from '../models/product.interface';
+import { CartStore } from '../stores/cart.store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CartFacade {
   private cart = inject(Cart);
-
-  private _isAddingToCart = signal<boolean>(false);
+  private cartStore = inject(CartStore);
 
   addToCart(product: Product, quantity: number): void {
-    this._isAddingToCart.set(true);
+    this.cartStore.setIsAddingToCart(true);
 
     this.cart.addToCart(product, quantity).pipe(
       tap(() => {
@@ -23,11 +23,11 @@ export class CartFacade {
         alert(`Error: ${error.message}`);
         return EMPTY;
       }),
-      finalize(() => this._isAddingToCart.set(false))
+      finalize(() => this.cartStore.setIsAddingToCart(false))
     ).subscribe();
   }
 
   isAddingToCart(): Signal<boolean> {
-    return this._isAddingToCart.asReadonly();
+    return this.cartStore.isAddingToCart();
   }
 }
