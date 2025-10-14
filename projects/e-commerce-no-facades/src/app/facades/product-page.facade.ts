@@ -6,7 +6,6 @@ import { EMPTY } from 'rxjs';
 import { Product } from '../models/product.interface';
 import { Analytics } from '../services/analytics';
 import { Auth } from '../services/auth';
-import { RecommendationsFacade } from './recommendations.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +14,6 @@ export class ProductPageFacade {
   private readonly productApi = inject(ProductApi);
   private readonly analytics = inject(Analytics);
   private readonly auth = inject(Auth);
-  private readonly recommendationsFacade = inject(RecommendationsFacade);
   private readonly productPageStore = inject(ProductPageStore);
 
   private _finalPrice = computed(() => {
@@ -109,7 +107,6 @@ export class ProductPageFacade {
         this.productPageStore.setProduct(product);
         this.analytics.trackProductView(product.id);
         this.loadStockLevel(product.id);
-        this.recommendationsFacade.loadRecommendations(product.category);
       }),
       catchError((error) => {
         this.productPageStore.setProductError(error.message || 'Failed to load product');
