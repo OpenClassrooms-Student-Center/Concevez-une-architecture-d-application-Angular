@@ -4,16 +4,18 @@ import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { Product } from '../models/product.interface';
 import { Analytics } from '../services/analytics';
+import { ProductPageStore } from '../stores/product-page.store';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WishlistFacade {
   private readonly wishlist = inject(Wishlist);
+  private readonly productPageStore = inject(ProductPageStore);
   private readonly analytics = inject(Analytics);
 
   private _productsInWishlist = signal<string[]>([]);
-  private _selectedProductId = signal<string | null>(null);
+  private _selectedProductId = computed(() => this.productPageStore.product()()?.id)
   private _selectedProductIsInWishlist = computed(() => {
     const selectedProductId = this._selectedProductId();
     const productsInWishlist = this._productsInWishlist();
@@ -25,10 +27,6 @@ export class WishlistFacade {
   private _isAddingToWishlist = signal<boolean>(false);
   private _wishlistError = signal<string | null>(null);
   private _wishlistSuccess = signal<string | null>(null);
-
-  selectProduct(productId: string): void {
-    this._selectedProductId.set(productId);
-  }
 
   selectedProductIsInWishlist(): Signal<boolean> {
     return this._selectedProductIsInWishlist;
