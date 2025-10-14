@@ -1,10 +1,11 @@
-import { computed, inject, Injectable, Signal, signal } from '@angular/core';
+import { computed, inject, Injectable, Signal } from '@angular/core';
 import { Wishlist } from '../services/wishlist';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 import { Product } from '../models/product.interface';
 import { Analytics } from '../services/analytics';
 import { ProductPageStore } from '../stores/product-page.store';
+import { WishlistStore } from '../stores/wishlist.store';
 
 @Injectable({
   providedIn: 'root',
@@ -12,44 +13,41 @@ import { ProductPageStore } from '../stores/product-page.store';
 export class WishlistFacade {
   private readonly wishlist = inject(Wishlist);
   private readonly productPageStore = inject(ProductPageStore);
+  private readonly wishlistStore = inject(WishlistStore);
   private readonly analytics = inject(Analytics);
 
-  private _productsInWishlist = signal<string[]>([]);
   private _selectedProductId = computed(() => this.productPageStore.product()()?.id)
   private _selectedProductIsInWishlist = computed(() => {
     const selectedProductId = this._selectedProductId();
-    const productsInWishlist = this._productsInWishlist();
+    const productsInWishlist = this.wishlistStore.productsInWishlist()();
     if (!selectedProductId) {
       return false;
     }
     return productsInWishlist.some((p) => p === selectedProductId);
   });
-  private _isAddingToWishlist = signal<boolean>(false);
-  private _wishlistError = signal<string | null>(null);
-  private _wishlistSuccess = signal<string | null>(null);
 
   selectedProductIsInWishlist(): Signal<boolean> {
     return this._selectedProductIsInWishlist;
   }
 
   wishlistError(): Signal<string | null> {
-    return this._wishlistError.asReadonly();
+    return this.wishlistStore.wishlistError();
   }
 
   wishlistSuccess(): Signal<string | null> {
-    return this._wishlistSuccess.asReadonly();
+    return this.wishlistStore.wishlistSuccess();
   }
 
   isAddingToWishlist(): Signal<boolean> {
-    return this._isAddingToWishlist.asReadonly();
+    return this.wishlistStore.isAddingToWishlist();
   }
 
   toggleWishlist(product: Product): void {
-    this._isAddingToWishlist.set(true);
-    this._wishlistError.set(null);
-    this._wishlistSuccess.set(null);
+    this.wishlistStore.setIsAddingToWishlist(true);
+    this.wishlistStore.setWishlistError(null);
+    this.wishlistStore.setWishlistSuccess(null);
 
-    const isCurrentlyInWishlist = this._productsInWishlist().some((p) => p === product.id);
+    const isCurrentlyInWishlist = this.wishlistStore.productsInWishlist()().some((p) => p === product.id);
 
     const operation = isCurrentlyInWishlist
       ? this.wishlist.removeFromWishlist(product.id)
@@ -57,7 +55,7 @@ export class WishlistFacade {
 
     operation.pipe(
       tap(() => {
-        this._productsInWishlist.update(products => {
+        this.wishlistStore.updateProductsInWishlist(products => {
           if (isCurrentlyInWishlist) {
             return products.filter(p => p !== product.id);
           } else {
@@ -66,20 +64,20 @@ export class WishlistFacade {
         });
 
         if (!isCurrentlyInWishlist) {
-          this._wishlistSuccess.set('Added to wishlist!');
+          this.wishlistStore.setWishlistSuccess('Added to wishlist!');
           this.analytics.trackAddToWishlist(product.id);
         } else {
-          this._wishlistSuccess.set('Removed from wishlist');
+          this.wishlistStore.setWishlistSuccess('Removed from wishlist');
         }
 
-        setTimeout(() => this._wishlistSuccess.set(null), 3000);
+        setTimeout(() => this.wishlistStore.setWishlistSuccess(null), 3000);
       }),
       catchError((error) => {
-        this._wishlistError.set(error.message || 'Failed to update wishlist');
-        setTimeout(() => this._wishlistError.set(null), 5000);
+        this.wishlistStore.setWishlistError(error.message || 'Failed to update wishlist');
+        setTimeout(() => this.wishlistStore.setWishlistError(null), 5000);
         return EMPTY;
       }),
-      finalize(() => this._isAddingToWishlist.set(false))
+      finalize(() => this.wishlistStore.setIsAddingToWishlist(false))
     ).subscribe();
   }
 }
